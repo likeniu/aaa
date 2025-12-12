@@ -1,0 +1,77 @@
+version: '3.8'
+
+services:
+  # Python HTTP文件服务器
+  file-server-python:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: file-server-python
+    ports:
+      - "8000:8000"
+    volumes:
+      - file_data:/var/www/files
+      - python_logs:/var/log/file-server
+      - ./config:/app/config:ro
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    networks:
+      - file-server-network
+    command: ["python3", "servers/simple_http_server.py", "--directory", "/var/www/files", "--bind", "0.0.0.0", "--port", "8000"]
+
+  # 高级文件服务器 (带认证和SSL)
+  file-server-advanced:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: file-server-advanced
+    ports:
+      - "8443:8443"
+      - "8080:8080"
+    volumes:
+      - file_data:/var/www/files
+      - advanced_logs:/var/log/file-server
+      - ./config:/app/config:ro
+      - ./docker/ssl:/app/ssl:ro
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    networks:
+      - file-server-network
+    command: ["python3", "servers/advanced_http_server.py", "--directory", "/var/www/files", "--bind", "0.0.0.0", "--port", "8443", "--auth", "--auth-file", "/app/config/users.json", "--log-file", "/var/log/file-server/access.log"]
+    profiles:
+      - advanced
+
+  # Nginx文件服务器
+  file-server-nginx:
+    image: nginx:alpine
+    container_name: file-server-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - file_data:/var/www/files:ro
+      - nginx_logs:/var/log/nginx
+      - ./config/nginx-file-server.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./docker/ssl:/etc/nginx/ssl:ro
+    restart: unless-stopped
+    networks:
+      - file-server-network
+    profiles:
+      - nginx
+
+volumes:
+  file_data:
+    driver: local
+  python_logs:
+    driver: local
+  advanced_logs:
+    driver: local
+  nginx_logs:
+    driver: local
+
+networks:
+  file-server-network:
+    driver: bridge
