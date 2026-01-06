@@ -1,0 +1,66 @@
+# Cloudflare DDNS 配置文件示例
+# 复制此文件为 ddns_config.conf 并填入你的配置信息
+
+# ============================
+# Cloudflare API 配置（必填）
+# ============================
+
+# Cloudflare API Token
+# 获取方式: Cloudflare Dashboard -> My Profile -> API Tokens -> Create Token
+# 需要权限: Zone.DNS (Edit)
+CF_API_TOKEN="your_cloudflare_api_token_here"
+
+# Cloudflare Zone ID
+# 获取方式: Cloudflare Dashboard -> 选择域名 -> 右侧栏 "API" 部分
+CF_ZONE_ID="your_zone_id_here"
+
+# 要更新的域名
+# 例如: example.com 或 subdomain.example.com
+CF_DOMAIN="your.domain.com"
+
+# ============================
+# DNS 记录配置（可选）
+# ============================
+
+# DNS 记录类型（默认: A）
+# 支持: A (IPv4), AAAA (IPv6)
+CF_RECORD_TYPE="A"
+
+# 是否启用 Cloudflare 代理（默认: true）
+# true: 开启 CDN 代理（隐藏真实 IP，提供 DDoS 防护）
+# false: 仅 DNS 解析（显示真实 IP）
+CF_PROXIED="true"
+
+# ============================
+# 工具路径配置（可选）
+# ============================
+
+# CloudflareSpeedTest 可执行文件路径
+# 用于测速并选择最佳 Cloudflare IP
+# 下载地址: https://github.com/XIU2/CloudflareSpeedTest/releases
+CLOUDFLARESPEEDTEST_PATH="./CloudflareST"
+
+# ============================
+# 日志配置（可选）
+# ============================
+
+# 日志文件路径
+LOG_FILE="./ddns_update.log"
+
+# ============================
+# 使用说明
+# ============================
+# 1. 将此文件复制为 ddns_config.conf
+#    cp ddns_config.conf.example ddns_config.conf
+#
+# 2. 编辑 ddns_config.conf，填入你的配置信息
+#    nano ddns_config.conf
+#
+# 3. 运行脚本
+#    ./cloudflare_ddns.sh
+#
+# 或者，你也可以使用环境变量代替配置文件：
+#    export CF_API_TOKEN="your_token"
+#    export CF_ZONE_ID="your_zone_id"
+#    export CF_DOMAIN="your.domain.com"
+#    ./cloudflare_ddns.sh
